@@ -478,7 +478,8 @@ namespace UpstoxClient.Feeder
                 Ltt = protoLtpc.Ltt,
                 Ltq = protoLtpc.Ltq,
                 Cp = protoLtpc.Cp,
-                Iep = protoLtpc.Iep
+                Iep = protoLtpc.Iep,
+                CtsVwap = protoLtpc.CtsVwap
             };
         }
 
@@ -615,7 +616,8 @@ namespace UpstoxClient.Feeder
             {
                 SegmentStatus = new Dictionary<string, MarketUpdateV3.MarketStatus>(),
                 CasMarketStatus = new Dictionary<string, MarketUpdateV3.StatusInfo>(),
-                PreOpenSessionStatus = new Dictionary<string, MarketUpdateV3.StatusInfo>()
+                PreOpenSessionStatus = new Dictionary<string, MarketUpdateV3.StatusInfo>(),
+                ExpiringIndexStatus = new Dictionary<string, MarketUpdateV3.StatusInfo>()
             };
 
             if (protoMarketInfo.SegmentStatus != null)
@@ -639,6 +641,14 @@ namespace UpstoxClient.Feeder
                 foreach (var status in protoMarketInfo.PreOpenSessionStatus)
                 {
                     modelMarketInfo.PreOpenSessionStatus[status.Key] = ConvertProtoStatusInfoToModel(status.Value);
+                }
+            }
+
+            if (protoMarketInfo.ExpiringIndexStatus != null)
+            {
+                foreach (var status in protoMarketInfo.ExpiringIndexStatus)
+                {
+                    modelMarketInfo.ExpiringIndexStatus[status.Key] = ConvertProtoStatusInfoToModel(status.Value);
                 }
             }
 
