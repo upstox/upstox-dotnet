@@ -102,9 +102,12 @@ namespace UpstoxClient.Feeder.Model
             [JsonPropertyName("iep")]
             public double? Iep { get; set; }
 
+            [JsonPropertyName("ctsVwap")]
+            public double? CtsVwap { get; set; }
+
             public override string ToString()
             {
-                return $"LTPC {{ Ltp: {Ltp}, Ltt: {Ltt}, Ltq: {Ltq}, Cp: {Cp}, Iep: {Iep} }}";
+                return $"LTPC {{ Ltp: {Ltp}, Ltt: {Ltt}, Ltq: {Ltq}, Cp: {Cp}, Iep: {Iep}, CtsVwap: {CtsVwap} }}";
             }
         }
 
@@ -386,6 +389,9 @@ namespace UpstoxClient.Feeder.Model
             [JsonPropertyName("preOpenSessionStatus")]
             public Dictionary<string, StatusInfo>? PreOpenSessionStatus { get; set; }
 
+            [JsonPropertyName("expiringIndexStatus")]
+            public Dictionary<string, StatusInfo>? ExpiringIndexStatus { get; set; }
+
             public override string ToString()
             {
                 var segmentString = "null";
@@ -409,7 +415,14 @@ namespace UpstoxClient.Feeder.Model
                     preOpenString = "{ " + preOpenJoined + " }";
                 }
 
-                return $"MarketInfo {{ SegmentStatus: {segmentString}, CasMarketStatus: {casString}, PreOpenSessionStatus: {preOpenString} }}";
+                var expiringIndexString = "null";
+                if (ExpiringIndexStatus != null && ExpiringIndexStatus.Count > 0)
+                {
+                    var expiringIndexJoined = string.Join(", ", ExpiringIndexStatus.Select(s => $"\"{s.Key}\": {s.Value?.ToString() ?? "null"}"));
+                    expiringIndexString = "{ " + expiringIndexJoined + " }";
+                }
+
+                return $"MarketInfo {{ SegmentStatus: {segmentString}, CasMarketStatus: {casString}, PreOpenSessionStatus: {preOpenString}, ExpiringIndexStatus: {expiringIndexString} }}";
             }
         }
     }
