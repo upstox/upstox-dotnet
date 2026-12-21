@@ -40,6 +40,8 @@ namespace UpstoxClient.Client
             "yyyyMMddTHHmmss.ffK",
             "yyyyMMddTHHmmss.fK",
             "yyyyMMddTHHmmssK",
+            // Date-only fields such as expiry and last_trading_date
+            "yyyy'-'MM'-'dd",
 
         };
 
