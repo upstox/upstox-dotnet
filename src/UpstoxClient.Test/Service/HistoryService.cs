@@ -16,7 +16,7 @@ namespace UpstoxClient.Test.Service
             var historyApi = services.GetRequiredService<IHistoryApi>();
             var response = await historyApi.GetHistoricalCandleData2Async(
                 instrumentKey: "NSE_EQ|INE040A01034",
-                interval: "1day",
+                interval: "day",
                 toDate: "2025-01-25"
             );
             var result = response.Ok();
@@ -69,7 +69,7 @@ namespace UpstoxClient.Test.Service
             var historyApi = services.GetRequiredService<IHistoryApi>();
             var response = await historyApi.GetHistoricalCandleData2Async(
                 instrumentKey: "NSE_EQ|INE040A01034",
-                interval: "1day",
+                interval: "day",
                 toDate: "2025-01-25"
             );
             var result = response.Ok();
@@ -97,7 +97,7 @@ namespace UpstoxClient.Test.Service
             var historyApi = services.GetRequiredService<IHistoryApi>();
             var response = await historyApi.GetHistoricalCandleData3Async(
                 instrumentKey: "NSE_EQ|INE040A01034",
-                interval: "1day",
+                interval: "day",
                 toDate: "2025-01-25",
                 fromDate: "2025-01-01"
             );
@@ -151,7 +151,7 @@ namespace UpstoxClient.Test.Service
             var historyApi = services.GetRequiredService<IHistoryApi>();
             var response = await historyApi.GetHistoricalCandleData3Async(
                 instrumentKey: "NSE_EQ|INE040A01034",
-                interval: "1day",
+                interval: "day",
                 toDate: "2025-01-25",
                 fromDate: "2025-01-01"
             );

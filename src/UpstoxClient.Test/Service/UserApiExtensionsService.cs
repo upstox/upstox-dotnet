@@ -582,8 +582,18 @@ namespace UpstoxClient.Test.Service
             Console.WriteLine("==================");
         }
 
+        // UpdateUserIp replaces the account's static IPs; off unless UPSTOX_ENABLE_ACCOUNT_SETTING_WRITE_TESTS=true.
+        private static readonly bool EnableAccountSettingWriteTests =
+            Environment.GetEnvironmentVariable("UPSTOX_ENABLE_ACCOUNT_SETTING_WRITE_TESTS") == "true";
+
         public static async Task SanityUpdateUserIpTest(IServiceProvider services)
         {
+            if (!EnableAccountSettingWriteTests)
+            {
+                Console.WriteLine("UpdateUserIp sanity test skipped: it replaces the account's static IPs " +
+                                  "(set UPSTOX_ENABLE_ACCOUNT_SETTING_WRITE_TESTS=true to run it)");
+                return;
+            }
             var userApi = (UserApi)services.GetRequiredService<IUserApi>();
             try
             {
