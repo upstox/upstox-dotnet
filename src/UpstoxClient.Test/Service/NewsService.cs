@@ -15,7 +15,7 @@ namespace UpstoxClient.Test.Service
 
             var newsApi = services.GetRequiredService<INewsApi>();
             var response = await newsApi.GetNewsAsync(
-                category: "market"
+                category: "positions"
             );
             var result = response.Ok();
 
@@ -63,7 +63,7 @@ namespace UpstoxClient.Test.Service
         {
             var newsApi = services.GetRequiredService<INewsApi>();
             var response = await newsApi.GetNewsAsync(
-                category: "market"
+                category: "positions"
             );
             var result = response.Ok();
 

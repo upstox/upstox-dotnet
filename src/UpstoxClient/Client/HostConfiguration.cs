@@ -10,6 +10,7 @@
 #nullable enable
 
 using System;
+using System.Net;
 using System.Collections.Generic;
 using System.Linq;
 using System.Text.Json;
@@ -362,6 +363,13 @@ namespace UpstoxClient.Client
             builders.Add(_services.AddHttpClient<IUSStocksPortfolioApi, USStocksPortfolioApi>(client));
             builders.Add(_services.AddHttpClient<IWebsocketApi, WebsocketApi>(client));
             
+            // HttpClient sends Accept-Encoding only for the encodings it is set to decode
+            foreach (IHttpClientBuilder instance in builders)
+                instance.ConfigurePrimaryHttpMessageHandler(() => new HttpClientHandler
+                {
+                    AutomaticDecompression = DecompressionMethods.Brotli | DecompressionMethods.GZip
+                });
+
             if (builder != null)
                 foreach (IHttpClientBuilder instance in builders)
                     builder(instance);

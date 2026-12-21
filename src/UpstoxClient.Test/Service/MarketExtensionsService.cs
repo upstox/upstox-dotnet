@@ -7,6 +7,19 @@ namespace UpstoxClient.Test.Service
 {
     public class MarketExtensionsService
     {
+        // Fixed dates go stale (success with null data); use today (IST) and the nearest live NIFTY expiry
+        private static async Task<(string Expiry, string Date)> AnalyticsDatesAsync(IServiceProvider services)
+        {
+            var today = DateTime.UtcNow.AddHours(5.5).ToString("yyyy-MM-dd");
+            var contracts = (await services.GetRequiredService<IOptionsApi>()
+                .GetOptionContractsAsync(instrumentKey: "NSE_INDEX|Nifty 50")).Ok()?.Data ?? new List<InstrumentData>();
+            var expiry = contracts.Where(c => c.Expiry != null)
+                .Select(c => c.Expiry!.Value.ToString("yyyy-MM-dd"))
+                .Where(e => string.CompareOrdinal(e, today) >= 0)
+                .DefaultIfEmpty(today).Min()!;
+            return (expiry, today);
+        }
+
         private static void PrintAnalyticsData(string label, AnalyticsResponse result)
         {
             Console.WriteLine($"Status: {result.Status?.ToString() ?? "null"}");
@@ -45,10 +58,11 @@ namespace UpstoxClient.Test.Service
         {
             Console.WriteLine("=== Testing MarketExtensions API (GetOiData) ===");
             var api = (MarketApi)services.GetRequiredService<IMarketApi>();
+            var dates = await AnalyticsDatesAsync(services);
             var response = await api.GetOiDataAsync(
                 instrumentKey: "NSE_INDEX|Nifty 50",
-                expiry: "2026-06-02",
-                date: "2026-05-23"
+                expiry: dates.Expiry,
+                date: dates.Date
             );
             var result = response.Ok();
             if (result != null)
@@ -61,10 +75,11 @@ namespace UpstoxClient.Test.Service
         public static async Task SanityGetOiDataTest(IServiceProvider services)
         {
             var api = (MarketApi)services.GetRequiredService<IMarketApi>();
+            var dates = await AnalyticsDatesAsync(services);
             var response = await api.GetOiDataAsync(
                 instrumentKey: "NSE_INDEX|Nifty 50",
-                expiry: "2026-06-30",
-                date: "2026-06-29"
+                expiry: dates.Expiry,
+                date: dates.Date
             );
             AssertAnalyticsData("GetOiData", response.Ok());
         }
@@ -75,10 +90,11 @@ namespace UpstoxClient.Test.Service
         {
             Console.WriteLine("=== Testing MarketExtensions API (GetChangeOiData) ===");
             var api = (MarketApi)services.GetRequiredService<IMarketApi>();
+            var dates = await AnalyticsDatesAsync(services);
             var response = await api.GetChangeOiDataAsync(
                 instrumentKey: "NSE_INDEX|Nifty 50",
-                expiry: "2026-06-02",
-                date: "2026-05-23",
+                expiry: dates.Expiry,
+                date: dates.Date,
                 interval: 1
             );
             var result = response.Ok();
@@ -92,10 +108,11 @@ namespace UpstoxClient.Test.Service
         public static async Task SanityGetChangeOiDataTest(IServiceProvider services)
         {
             var api = (MarketApi)services.GetRequiredService<IMarketApi>();
+            var dates = await AnalyticsDatesAsync(services);
             var response = await api.GetChangeOiDataAsync(
                 instrumentKey: "NSE_INDEX|Nifty 50",
-                expiry: "2026-06-30",
-                date: "2026-06-29",
+                expiry: dates.Expiry,
+                date: dates.Date,
                 interval: 1
             );
             AssertAnalyticsData("GetChangeOiData", response.Ok());
@@ -107,10 +124,11 @@ namespace UpstoxClient.Test.Service
         {
             Console.WriteLine("=== Testing MarketExtensions API (GetPcrData) ===");
             var api = (MarketApi)services.GetRequiredService<IMarketApi>();
+            var dates = await AnalyticsDatesAsync(services);
             var response = await api.GetPcrDataAsync(
                 instrumentKey: "NSE_INDEX|Nifty 50",
-                expiry: "2026-06-02",
-                date: "2026-05-23",
+                expiry: dates.Expiry,
+                date: dates.Date,
                 bucketInterval: 1
             );
             var result = response.Ok();
@@ -124,10 +142,11 @@ namespace UpstoxClient.Test.Service
         public static async Task SanityGetPcrDataTest(IServiceProvider services)
         {
             var api = (MarketApi)services.GetRequiredService<IMarketApi>();
+            var dates = await AnalyticsDatesAsync(services);
             var response = await api.GetPcrDataAsync(
                 instrumentKey: "NSE_INDEX|Nifty 50",
-                expiry: "2026-06-30",
-                date: "2026-06-29",
+                expiry: dates.Expiry,
+                date: dates.Date,
                 bucketInterval: 1
             );
             AssertAnalyticsData("GetPcrData", response.Ok());
@@ -139,10 +158,11 @@ namespace UpstoxClient.Test.Service
         {
             Console.WriteLine("=== Testing MarketExtensions API (GetMaxPainData) ===");
             var api = (MarketApi)services.GetRequiredService<IMarketApi>();
+            var dates = await AnalyticsDatesAsync(services);
             var response = await api.GetMaxPainDataAsync(
                 instrumentKey: "NSE_INDEX|Nifty 50",
-                expiry: "2026-06-02",
-                date: "2026-05-23",
+                expiry: dates.Expiry,
+                date: dates.Date,
                 bucketInterval: 1
             );
             var result = response.Ok();
@@ -156,10 +176,11 @@ namespace UpstoxClient.Test.Service
         public static async Task SanityGetMaxPainDataTest(IServiceProvider services)
         {
             var api = (MarketApi)services.GetRequiredService<IMarketApi>();
+            var dates = await AnalyticsDatesAsync(services);
             var response = await api.GetMaxPainDataAsync(
                 instrumentKey: "NSE_INDEX|Nifty 50",
-                expiry: "2026-06-30",
-                date: "2026-06-29",
+                expiry: dates.Expiry,
+                date: dates.Date,
                 bucketInterval: 1
             );
             AssertAnalyticsData("GetMaxPainData", response.Ok());
